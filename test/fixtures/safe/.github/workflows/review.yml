@@ -1,0 +1,16 @@
+name: review
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Only the number goes into the prompt; the agent reads the pull request itself as data.
+          prompt: "Review pull request #${{ github.event.pull_request.number }} and summarise the risks."

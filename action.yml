@@ -1,0 +1,47 @@
+name: agent-security-kit
+description: Static security checks of AI agent setups (MCP, permissions, hooks, skills, rules files) with SARIF output.
+author: Hazelkit AB
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  path:
+    description: Directory to scan, relative to the workspace.
+    default: "."
+  fail-on:
+    description: "Fail the step on findings at or above this severity: critical, high, medium, low, info or none."
+    default: high
+  sarif:
+    description: Write SARIF 2.1.0 to this file (upload it with github/codeql-action/upload-sarif). Empty for none.
+    default: agent-security.sarif
+  config:
+    description: Config file. Empty means <path>/.agent-security-kit.json when it exists.
+    default: ""
+
+outputs:
+  sarif:
+    description: Path of the SARIF file, when one was written.
+    value: ${{ steps.scan.outputs.sarif }}
+
+runs:
+  using: composite
+  steps:
+    - id: scan
+      shell: bash
+      # Inputs are passed through the environment, never interpolated into the script.
+      env:
+        ASK_ACTION_DIR: ${{ github.action_path }}
+        ASK_PATH: ${{ inputs.path }}
+        ASK_FAIL_ON: ${{ inputs.fail-on }}
+        ASK_SARIF: ${{ inputs.sarif }}
+        ASK_CONFIG: ${{ inputs.config }}
+      run: |
+        set -euo pipefail
+        args=(scan "$ASK_PATH" --fail-on "$ASK_FAIL_ON" --no-color)
+        if [ -n "$ASK_SARIF" ]; then
+          args+=(--sarif "$ASK_SARIF")
+          echo "sarif=$ASK_SARIF" >> "$GITHUB_OUTPUT"
+        fi
+        if [ -n "$ASK_CONFIG" ]; then args+=(--config "$ASK_CONFIG"); fi
+        node "$ASK_ACTION_DIR/bin/agent-security-kit.mjs" "${args[@]}"

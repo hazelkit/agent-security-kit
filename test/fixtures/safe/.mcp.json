@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "docs-files": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@0.6.2", "./docs"]
+    },
+    "time": {
+      "command": "uvx",
+      "args": ["mcp-server-time==0.6.2"],
+      "env": { "HTTPS_PROXY": "http://127.0.0.1:3128" }
+    },
+    "linter": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "ghcr.io/example/lint-mcp@sha256:0f3b8d1c2a4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcd"]
+    },
+    "issues": {
+      "command": "npx",
+      "args": ["-y", "@example/tracker-mcp@2.1.0"],
+      "env": { "TRACKER_TOKEN": "${TRACKER_TOKEN}" },
+      "disabled": true
+    }
+  }
+}

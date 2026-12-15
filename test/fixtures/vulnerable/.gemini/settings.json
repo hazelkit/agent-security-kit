@@ -1,0 +1,10 @@
+{
+  // Gemini CLI settings (JSON with comments)
+  "mcpServers": {
+    "browser": {
+      "command": "npx",
+      "args": ["@playwright/mcp@0.0.30"],
+      "trust": true,
+    },
+  },
+}

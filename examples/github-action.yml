@@ -1,0 +1,43 @@
+# Example workflow: scan the agent setup of a repository on every push and pull request, and show the findings in
+# GitHub code scanning. Copy to .github/workflows/agent-security.yml in your repository.
+#
+# Pin every action to a full commit SHA (a tag can be moved). Replace <SHA> with the commit of the
+# agent-security-kit release you reviewed.
+name: agent-security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # only for the SARIF upload
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - id: scan
+        uses: hazelkit/agent-security-kit@<SHA> # v0.1.0
+        with:
+          path: .
+          fail-on: high
+          sarif: agent-security.sarif
+
+      # Upload even when the scan step failed, so the findings show up in the Security tab.
+      - if: always() && steps.scan.outputs.sarif != ''
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: ${{ steps.scan.outputs.sarif }}
+          category: agent-security-kit

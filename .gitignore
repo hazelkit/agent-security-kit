@@ -1,0 +1,6 @@
+node_modules/
+coverage/
+*.sarif
+!examples/sample-report/*.sarif
+/agent-security-report.*
+.DS_Store

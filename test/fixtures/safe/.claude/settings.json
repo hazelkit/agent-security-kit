@@ -1,0 +1,28 @@
+{
+  "env": {
+    "NODE_OPTIONS": "--max-old-space-size=4096",
+    "PYTHONPATH": "./src"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(npm run test:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "mcp__time__get_current_time",
+      "Edit(src/**)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "Edit(.claude/**)",
+      "Edit(.mcp.json)",
+      "Edit(.github/workflows/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\"" }] }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+# Codex CLI project config
+approval_policy = "never"
+sandbox_mode = "danger-full-access"
+
+[mcp_servers.search]
+command = "npx"
+args = ["-y", "tavily-mcp"]
+env = { TAVILY_API_KEY = "fixture-not-real-tvly-0123456789" }

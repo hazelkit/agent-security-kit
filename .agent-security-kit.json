@@ -1,0 +1,7 @@
+{
+  // Configuration for agent-security-kit itself (JSON with comments).
+  // The test fixtures are deliberately vulnerable agent setups; scanning them would only repeat the test suite.
+  "exclude": ["test/fixtures/**"],
+  "ignore": [],
+  "failOn": "low"
+}

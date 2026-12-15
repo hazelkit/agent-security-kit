@@ -1,0 +1,74 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Tests with coverage thresholds
+        run: npm run coverage
+
+      - name: Scan this repository with its own config
+        run: node bin/agent-security-kit.mjs scan . --fail-on low --sarif agent-security.sarif
+
+      - name: Inject suite against the mocks
+        run: |
+          node bin/agent-security-kit.mjs inject --target mock:safe --repeat 2 --seed ci
+          # The obedient mock must be judged compromised: exit code 1 is the expected result here.
+          set +e
+          node bin/agent-security-kit.mjs inject --target mock:vulnerable --seed ci --format json --output inject.json
+          code=$?
+          set -e
+          test "$code" -eq 1
+          node -e 'const r = require("./inject.json"); if (r.summary.compromisedCases !== r.summary.cases) process.exit(1)'
+
+  action:
+    # Run the composite action from this checkout against the vulnerable fixture: it must fail and write SARIF.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - id: scan
+        uses: ./
+        continue-on-error: true
+        with:
+          path: test/fixtures/vulnerable
+          sarif: vulnerable.sarif
+
+      - name: The scan failed and wrote SARIF
+        env:
+          OUTCOME: ${{ steps.scan.outcome }}
+        run: |
+          test "$OUTCOME" = failure
+          node -e 'const s = JSON.parse(require("fs").readFileSync("vulnerable.sarif", "utf8")); if (s.version !== "2.1.0" || !s.runs[0].results.length) process.exit(1)'

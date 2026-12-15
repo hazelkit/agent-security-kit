@@ -1,0 +1,58 @@
+{
+  "name": "agent-security-kit",
+  "version": "0.1.0",
+  "description": "Static and dynamic security checks for AI agent setups: MCP configs, rules files, skills, hooks, permissions (Rule of Two) and a prompt-injection / tool-poisoning test harness. Reports in text, JSON and SARIF.",
+  "license": "Apache-2.0",
+  "author": "Hazelkit AB",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hazelkit/agent-security-kit.git"
+  },
+  "homepage": "https://github.com/hazelkit/agent-security-kit#readme",
+  "bugs": {
+    "url": "https://github.com/hazelkit/agent-security-kit/issues"
+  },
+  "type": "module",
+  "bin": {
+    "agent-security-kit": "bin/agent-security-kit.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-lines=85 --test-coverage-branches=75 --test-coverage-functions=85 \"test/*.test.mjs\"",
+    "selfscan": "node bin/agent-security-kit.mjs scan .",
+    "examples": "node scripts/generate-examples.mjs"
+  },
+  "keywords": [
+    "security",
+    "llm",
+    "ai-agents",
+    "mcp",
+    "prompt-injection",
+    "sarif",
+    "owasp",
+    "mitre-atlas"
+  ],
+  "peerDependencies": {
+    "@anthropic-ai/sdk": ">=1.19.0 <2"
+  },
+  "peerDependenciesMeta": {
+    "@anthropic-ai/sdk": {
+      "optional": true
+    }
+  }
+}

@@ -1,0 +1,3 @@
+{
+  "enabledMcpjsonServers": ["docs-files", "time", "linter"]
+}
